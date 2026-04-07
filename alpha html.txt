@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlphaMedicine</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<style>
+body { margin:0; font-family:Arial; background:#eef2f7; }
+header { background:#1f9d8b; color:#fff; padding:15px; display:flex; justify-content:space-between; align-items:center; }
+.logo { font-size:22px; font-weight:bold; }
+.container { display:flex; }
+
+.sidebar {
+  width:220px;
+  background:#ffffff;
+  height:100vh;
+  padding:20px;
+  box-shadow:2px 0 8px rgba(0,0,0,0.1);
+}
+.sidebar button {
+  width:100%;
+  margin-bottom:10px;
+  padding:10px;
+  border:none;
+  background:#f0f4f8;
+  cursor:pointer;
+  border-radius:6px;
+}
+
+.main { flex:1; padding:20px; }
+
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:20px;
+}
+
+input {
+  padding:10px;
+  width:300px;
+  border-radius:6px;
+  border:1px solid #ccc;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+
+.card {
+  background:#fff;
+  border-radius:12px;
+  padding:15px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.1);
+  transition:0.3s;
+}
+.card:hover { transform:translateY(-5px); }
+.card img { width:100%; height:150px; object-fit:cover; border-radius:10px; }
+
+button.primary {
+  background:#1f9d8b;
+  color:white;
+  border:none;
+  padding:10px;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.badge { color:red; font-size:12px; }
+
+.cart-box {
+  margin-top:20px;
+  background:#fff;
+  padding:15px;
+  border-radius:10px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+</style>
+</head>
+
+<body>
+<header>
+<div class="logo">AlphaMedicine</div>
+<div id="g_id_onload" data-client_id="YOUR_GOOGLE_CLIENT_ID" data-callback="handleLogin"></div>
+<div class="g_id_signin"></div>
+</header>
+
+<div class="container">
+
+<div class="sidebar">
+<h3>Dashboard</h3>
+<button onclick="filterCategory('all')">All</button>
+<button onclick="filterCategory('tablet')">Tablets</button>
+<button onclick="filterCategory('syrup')">Syrups</button>
+<button onclick="filterCategory('vitamin')">Vitamins</button>
+</div>
+
+<div class="main">
+
+<div class="topbar">
+<input type="text" id="search" placeholder="Search medicines..." onkeyup="searchProduct()">
+<h3 id="total">Total: ₹0</h3>
+</div>
+
+<div id="products" class="grid"></div>
+
+<div class="cart-box">
+<h3>Cart</h3>
+<div id="cart"></div>
+<button class="primary" onclick="checkout()">Checkout</button>
+</div>
+
+</div>
+</div>
+
+<script>
+let products = [
+{ id:1, name:"Paracetamol", category:"tablet", price:50, qty:"10 tablets", stock:5, expiry:"12/2026", manufacturer:"ABC Pharma", prescription:"No", img:"https://images.unsplash.com/photo-1588776814546-ec7e6b58d8c7" },
+{ id:2, name:"Cough Syrup", category:"syrup", price:120, qty:"100ml", stock:3, expiry:"10/2025", manufacturer:"XYZ Pharma", prescription:"Yes", img:"https://images.unsplash.com/photo-1603398938378-e54eab446dde" },
+{ id:3, name:"Vitamin C", category:"vitamin", price:200, qty:"30 tablets", stock:10, expiry:"01/2027", manufacturer:"HealthCorp", prescription:"No", img:"https://images.unsplash.com/photo-1587854692152-cbe660dbde88" }
+];
+
+let cart = [];
+
+function displayProducts(list) {
+let html = "";
+list.forEach(p => {
+html += `
+<div class="card">
+<img src="${p.img}" onerror="this.src='https://placehold.co/200x150'">
+<h3>${p.name}</h3>
+<p><b>₹${p.price}</b></p>
+<p>${p.qty}</p>
+<p>Manufacturer: ${p.manufacturer}</p>
+<p>Prescription: ${p.prescription}</p>
+<p class="badge">Stock: ${p.stock}</p>
+<p>Expiry: ${p.expiry}</p>
+<button class="primary" onclick="addToCart(${p.id})">Add to Cart</button>
+</div>`;
+});
+document.getElementById("products").innerHTML = html;
+}
+
+function addToCart(id) {
+let item = products.find(p => p.id===id);
+cart.push(item);
+renderCart();
+}
+
+function renderCart() {
+let html="";
+let total=0;
+cart.forEach((c,i)=>{
+ total+=c.price;
+ html += `<p>${c.name} - ₹${c.price} <button onclick="removeItem(${i})">❌</button></p>`;
+});
+document.getElementById("cart").innerHTML = html;
+document.getElementById("total").innerText = "Total: ₹" + total;
+}
+
+function removeItem(i){ cart.splice(i,1); renderCart(); }
+
+function searchProduct(){
+let val=document.getElementById("search").value.toLowerCase();
+let filtered=products.filter(p=>p.name.toLowerCase().includes(val));
+displayProducts(filtered);
+}
+
+function filterCategory(cat){
+if(cat==='all'){ displayProducts(products); return; }
+let filtered=products.filter(p=>p.category===cat);
+displayProducts(filtered);
+}
+
+function checkout(){ alert("Order Placed Successfully!"); }
+
+function handleLogin(){ alert("Login Success"); }
+
+displayProducts(products);
+</script>
+
+</body>
+</html>
